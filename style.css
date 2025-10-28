@@ -1,0 +1,364 @@
+/* ==============================
+   TRADITIONAL VILLAGE ANIMATION
+   By Shal & Team
+   ============================== */
+
+/* --- Reset & Base Styles --- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: #87ceeb;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* --- Container --- */
+#animation-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* --- Sky --- */
+.sky {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to top, #87ceeb, #f9d71c);
+  animation: skyChange 60s linear infinite;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+/* --- Sun & Moon --- */
+.sun, .moon {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+.sun {
+  background: radial-gradient(circle, #ffd700, #ff6600);
+  bottom: 100px;
+  box-shadow: 0 0 50px 15px #ffcc33;
+  animation: sunset 60s linear infinite;
+}
+
+.moon {
+  background: radial-gradient(circle, #f0f0f0, #a9a9a9);
+  top: -200px;
+  opacity: 0;
+  animation: moonrise 60s linear infinite;
+}
+
+/* --- Hills --- */
+.hills-back {
+  position: absolute;
+  bottom: 160px;
+  width: 100%;
+  height: 200px;
+  background: #014d34;
+  border-radius: 50% 50% 0 0;
+  z-index: 2;
+}
+
+.hills-middle {
+  position: absolute;
+  bottom: 100px;
+  width: 100%;
+  height: 200px;
+  background: #016942;
+  border-radius: 50% 50% 0 0;
+  z-index: 3;
+}
+
+.hills-front {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 180px;
+  background: #013220;
+  border-radius: 50% 50% 0 0;
+  z-index: 4;
+}
+
+/* --- Village --- */
+.village {
+  position: absolute;
+  bottom: 80px;
+  width: 100%;
+  display: flex;
+  justify-content: space-evenly;
+  z-index: 5;
+}
+
+/* --- Huts --- */
+.hut {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+
+.hut-roof {
+  width: 0;
+  height: 0;
+  border-left: 50px solid transparent;
+  border-right: 50px solid transparent;
+  border-bottom: 40px solid #5a2d0c;
+  position: absolute;
+  top: -40px;
+  left: 0;
+}
+
+.hut-body {
+  width: 100px;
+  height: 100px;
+  background: #deb887;
+  border-radius: 5px;
+  position: relative;
+}
+
+.hut-door {
+  width: 30px;
+  height: 45px;
+  background: #4b2e05;
+  position: absolute;
+  bottom: 0;
+  left: 35px;
+  border-radius: 4px;
+}
+
+.hut-window {
+  width: 20px;
+  height: 20px;
+  background: #4b2e05;
+  position: absolute;
+  top: 20px;
+  right: 10px;
+  border-radius: 3px;
+}
+
+/* --- Smoke --- */
+.smoke-container {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.smoke {
+  width: 10px;
+  height: 10px;
+  background: rgba(200, 200, 200, 0.7);
+  border-radius: 50%;
+  position: absolute;
+  animation: smokeRise 6s infinite;
+}
+
+.smoke:nth-child(2) { left: 5px; animation-delay: 2s; }
+.smoke:nth-child(3) { left: -5px; animation-delay: 4s; }
+.smoke:nth-child(4) { left: 10px; animation-delay: 1s; }
+
+/* --- Villagers (Stickmen) --- */
+.villager {
+  position: absolute;
+  bottom: 120px;
+  width: 20px;
+  height: 50px;
+  left: -100px;
+  animation: walkAcross 60s linear infinite;
+  z-index: 6;
+}
+
+.villager:nth-child(1) { animation-delay: 0s; }
+.villager:nth-child(2) { animation-delay: 10s; }
+.villager:nth-child(3) { animation-delay: 20s; }
+.villager:nth-child(4) { animation-delay: 30s; }
+
+.villager .head {
+  width: 10px;
+  height: 10px;
+  background: #000;
+  border-radius: 50%;
+  position: absolute;
+  top: -10px;
+  left: 5px;
+}
+
+.villager .body {
+  width: 4px;
+  height: 20px;
+  background: #000;
+  position: absolute;
+  top: 0;
+  left: 8px;
+}
+
+.villager .arm, .villager .leg {
+  width: 3px;
+  height: 10px;
+  background: #000;
+  position: absolute;
+}
+
+.villager .arm.left { top: 2px; left: 2px; transform-origin: top right; animation: swing 1s infinite alternate; }
+.villager .arm.right { top: 2px; right: 2px; transform-origin: top left; animation: swing 1s infinite alternate-reverse; }
+.villager .leg.left { top: 20px; left: 5px; transform-origin: top right; animation: swing 1s infinite alternate; }
+.villager .leg.right { top: 20px; right: 5px; transform-origin: top left; animation: swing 1s infinite alternate-reverse; }
+
+/* --- Animals --- */
+.animal {
+  position: absolute;
+  bottom: 110px;
+  width: 50px;
+  height: 30px;
+  background: #4b2e05;
+  border-radius: 10px;
+  z-index: 5;
+}
+
+.cow {
+  left: 20%;
+  animation: cowWalk 90s linear infinite;
+}
+
+.goat {
+  left: 50%;
+  width: 40px;
+  height: 25px;
+  animation: goatWalk 80s linear infinite;
+}
+
+/* --- Birds --- */
+.bird {
+  position: absolute;
+  top: 100px;
+  width: 40px;
+  height: 20px;
+  animation: flyAcross 40s linear infinite;
+}
+
+.bird .wing {
+  position: absolute;
+  width: 20px;
+  height: 10px;
+  background: #000;
+  border-radius: 50%;
+  animation: flap 0.4s ease-in-out infinite alternate;
+}
+
+.bird .wing.left { left: 0; transform-origin: right center; }
+.bird .wing.right { right: 0; transform-origin: left center; }
+
+/* --- Stars --- */
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  opacity: 0;
+  animation: twinkle 2s infinite alternate;
+}
+
+/* --- Controls --- */
+.controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10;
+}
+
+.restart-btn, .sound-btn {
+  background: #2e8b57;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.restart-btn:hover, .sound-btn:hover {
+  background: #45a049;
+}
+
+.hint {
+  position: absolute;
+  bottom: 5px;
+  left: 10px;
+  color: white;
+  font-size: 14px;
+  opacity: 0.7;
+  z-index: 10;
+}
+
+/* --- Keyframes --- */
+@keyframes skyChange {
+  0% { background: linear-gradient(to top, #87ceeb, #f9d71c); }
+  50% { background: linear-gradient(to top, #ff9966, #330066); }
+  100% { background: linear-gradient(to top, #000010, #000000); }
+}
+
+@keyframes sunset {
+  0% { bottom: 100px; opacity: 1; }
+  50% { bottom: -200px; opacity: 0; }
+  100% { bottom: -200px; opacity: 0; }
+}
+
+@keyframes moonrise {
+  0%, 50% { top: -200px; opacity: 0; }
+  100% { top: 100px; opacity: 1; }
+}
+
+@keyframes smokeRise {
+  0% { transform: translateY(0) scale(1); opacity: 0.8; }
+  100% { transform: translateY(-100px) scale(2); opacity: 0; }
+}
+
+@keyframes walkAcross {
+  from { left: -50px; }
+  to { left: 110%; }
+}
+
+@keyframes swing {
+  from { transform: rotate(20deg); }
+  to { transform: rotate(-20deg); }
+}
+
+@keyframes flyAcross {
+  from { left: -100px; top: 100px; }
+  to { left: 110%; top: 60px; }
+}
+
+@keyframes flap {
+  from { transform: rotate(20deg); }
+  to { transform: rotate(-20deg); }
+}
+
+@keyframes cowWalk {
+  0% { left: 20%; }
+  50% { left: 70%; }
+  100% { left: 20%; }
+}
+
+@keyframes goatWalk {
+  0% { left: 50%; }
+  50% { left: 80%; }
+  100% { left: 50%; }
+}
+
+@keyframes twinkle {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
