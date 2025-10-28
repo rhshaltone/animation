@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Traditional Village — Day to Night</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* --- Reset --- */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html,body { height: 100%; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      background: #000;
+    }
+
+    /* --- Canvas --- */
+    #animation-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      user-select: none;
+    }
+
+    /* --- Sky (animated gradient) --- */
+    .sky {
+      position: absolute; inset: 0;
+      z-index: 1;
+      animation: sky-cycle 60s linear infinite;
+      background: linear-gradient(to bottom, #87CEEB, #FFD7A9);
+    }
+    @keyframes sky-cycle {
+      0%   { background: linear-gradient(to bottom, #87CEEB, #FFD7A9); } /* dawn */
+      20%  { background: linear-gradient(to bottom, #BFE9FF, #8ED0FF); } /* morning */
+      40%  { background: linear-gradient(to bottom, #7FC8FF, #4A90E2); } /* day */
+      60%  { background: linear-gradient(to bottom, #FFCB85, #FF8A5C); } /* sunset */
+      80%  { background: linear-gradient(to bottom, #524A86, #243B55); } /* dusk */
+      100% { background: linear-gradient(to bottom, #0F2027, #2C5364); } /* night */
+    }
+
+    /* --- Hills (parallax layers) --- */
+    .hills-back, .hills-middle, .hills-front {
+      position: absolute;
+      left: -10%;
+      width: 120%;
+      border-radius: 50% 50% 0 0;
+      transform-origin: center bottom;
+      z-index: 4;
+      animation: hills-color 60s linear infinite;
+    }
+    .hills-back   { height: 30%; bottom: 38%; background: #27482a; z-index: 3; }
+    .hills-middle { height: 26%; bottom: 25%; background: #335e36; z-index: 5; }
+    .hills-front  { height: 18%; bottom: 12%; background: #3f7a3f; z-index: 7; }
+
+    @keyframes hills-color {
+      0% { filter: brightness(0.6); }
+      20% { filter: brightness(1); }
+      70% { filter: brightness(0.85); }
+      90% { filter: brightness(0.35); }
+      100% { filter: brightness(0.35); }
+    }
+
+    /* --- Ground --- */
+    .ground {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 12%;
+      background: linear-gradient(#5b8b5b, #355a35);
+      z-index: 9;
+      animation: ground-darken 60s linear infinite;
+    }
+    @keyframes ground-darken {
+      0% { filter: brightness(0.8); }
+      20% { filter: brightness(1); }
+      70% { filter: brightness(0.9); }
+      100% { filter: brightness(0.35); }
+    }
+
+    /* --- Sun & Moon --- */
+    .sun, .moon {
+      position: absolute;
+      width: 110px; height: 110px; border-radius: 50%;
+      top: 8vh; left: -10vw; transform: translateX(0);
+      z-index: 6;
+      pointer-events: none;
+    }
+    .sun { background: radial-gradient(circle, #FFF59D, #FFB300); box-shadow: 0 0 80px rgba(255,160,0,0.6); animation: sun-move 60s linear infinite; }
+    .moon { background: radial-gradient(circle, #FEFCD7, #D6D6C0); box-shadow: 0 0 24px rgba(255,255,210,0.3); opacity: 0; animation: moon-move 60s linear infinite; }
+
+    @keyframes sun-move {
+      0%   { left: -10vw; top: 100vh; opacity: 0; transform: translate(0,0); }
+      12%  { left: 18vw; top: 24vh; opacity: 1; }
+      35%  { left: 50vw; top: 18vh; }
+      60%  { left: 82vw; top: 24vh; }
+      75%  { left: 110vw; top: 100vh; opacity: 0; }
+      100% { left: 110vw; top: 100vh; opacity: 0; }
+    }
+    @keyframes moon-move {
+      0%   { left: -20vw; top: 120vh; opacity: 0; }
+      74%  { left: -20vw; top: 120vh; opacity: 0; }
+      78%  { left: 20vw; top: 20vh; opacity: 0.6; }
+      90%  { left: 50vw; top: 14vh; opacity: 1; }
+      100% { left: 80vw; top: 20vh; opacity: 1; }
+    }
+
+    /* --- Stars (will be created by JS) --- */
+    .stars { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; animation: stars-show 60s linear infinite; }
+    @keyframes stars-show { 0%,70% { opacity: 0; } 85% { opacity: 0.6; } 100% { opacity: 1; } }
+    .star { position: absolute; background: white; border-radius: 50%; filter: drop-shadow(0 0 2px rgba(255,255,255,0.6)); }
+
+    /* --- Birds --- */
+    .birds { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+    .bird { position: absolute; width: 18px; height: 6px; transform-origin: center; }
+    .bird .wing { position: absolute; width: 8px; height: 3px; background: #000; top:0; }
+    .bird .wing.left { left: 0; transform-origin: right; animation: wing-flap 0.4s infinite alternate; }
+    .bird .wing.right { right: 0; transform-origin: left; animation: wing-flap 0.4s infinite alternate-reverse; }
+    @keyframes wing-flap { 0% { transform: rotate(10deg); } 100% { transform: rotate(-12deg); } }
+
+    /* flying paths */
+    .bird-1 { top: 16%; animation: bird-path 20s linear infinite; animation-delay: 0s; }
+    .bird-2 { top: 22%; animation: bird-path 22s linear infinite; animation-delay: 6s; }
+    .bird-3 { top: 12%; animation: bird-path 18s linear infinite; animation-delay: 9s; }
+    @keyframes bird-path {
+      0% { left: -5%; opacity: 0; transform: translateY(0); }
+      10% { opacity: 1; }
+      90% { left: 105%; opacity: 1; transform: translateY(-8px); }
+      100% { left: 105%; opacity: 0; }
+    }
+
+    /* --- Huts --- */
+    .village { position: absolute; bottom: 8%; left: 4%; right: 4%; height: 30%; z-index: 10; pointer-events: none; }
+    .hut { position: absolute; bottom: 0; width: 84px; height: 60px; z-index: 11; }
+    .hut-body { width: 84px; height: 44px; background: #8B4513; border-radius: 4px; position: relative; left: 0; }
+    .hut-roof { width: 0; height: 0; border-left: 54px solid transparent; border-right: 54px solid transparent; border-bottom: 28px solid #A0522D; position: absolute; top: -28px; left: -12px; }
+    .hut-door { width: 18px; height: 28px; background: #3E2723; position: absolute; left: 34px; bottom: 0; }
+    .hut-window { width: 14px; height: 12px; background: #2e2e2e; position: absolute; right: 8px; top: 10px; border-radius: 2px; box-shadow: none; animation: window-light 60s linear infinite; }
+    @keyframes window-light {
+      0%, 10% { background: #2e2e2e; box-shadow: none; }
+      15%, 70% { background: #FFEB3B; box-shadow: 0 0 8px #FFEB3B; }
+      80%, 100% { background: #FF9800; box-shadow: 0 0 10px #FF9800; }
+    }
+
+    /* hut positions */
+    .hut-1 { left: 8%; }
+    .hut-2 { left: 28%; transform: scale(0.95); }
+    .hut-3 { left: 52%; transform: scale(1.05); }
+    .hut-4 { left: 74%; transform: scale(0.9); }
+
+    /* smoke stacks inside each hut */
+    .smoke-container { position: absolute; left: 12px; top: -18px; width: 20px; height: 80px; overflow: visible; pointer-events: none; z-index: 12; }
+    .smoke { position: absolute; left: 2px; width: 10px; height: 10px; background: rgba(255,255,255,0.85); border-radius: 50%; animation: smoke-rise 4s ease-in-out infinite; opacity: 0; }
+    .smoke:nth-child(2) { animation-delay: 0.8s; }
+    .smoke:nth-child(3) { animation-delay: 1.6s; }
+    .smoke:nth-child(4) { animation-delay: 2.4s; }
+    @keyframes smoke-rise {
+      0% { transform: translateY(35px) scale(0.5); opacity: 0; }
+      10% { opacity: 0.6; }
+      50% { transform: translateY(10px) translateX(6px) scale(1); opacity: 0.35; }
+      100% { transform: translateY(-40px) translateX(10px) scale(1.4); opacity: 0; }
+    }
+
+    /* --- Animals --- */
+    .animals { position: absolute; bottom: 11%; left: 0; right: 0; height: 20%; z-index: 10; pointer-events: none; }
+    .animal { position: absolute; bottom: 6px; width: 72px; height: 48px; border-radius: 14px; }
+    .cow { left: 44%; width: 68px; height: 44px; background: #5D4037; animation: cow-walk 24s ease-in-out infinite; }
+    .cow::before { content:''; position:absolute; left:-10px; top:-8px; width:18px; height:18px; background:#5D4037; border-radius:50%; }
+    .cow::after { content:''; position:absolute; right:-8px; top=6px; width:8px; height:8px; background:#000; border-radius:50%; }
+    @keyframes cow-walk { 0% { transform: translateX(0); } 50% { transform: translateX(120px); } 100% { transform: translateX(0); } }
+
+    .goat { left: 62%; width: 44px; height: 28px; bottom: 6px; background: #BDBDBD; animation: goat-walk 20s ease-in-out infinite; border-radius: 10px; }
+    .goat::before { content:''; position:absolute; left:-8px; top:-6px; width:12px; height:12px; background:#BDBDBD; border-radius:50%; }
+    .goat::after { content:''; position:absolute; right:-6px; top=4px; width:6px; height:6px; background:#000; border-radius:50%; }
+    @keyframes goat-walk { 0% { transform: translateX(0); } 100% { transform: translateX(-90px); } }
+
+    /* --- Villagers (stick figures) --- */
+    .villagers { position: absolute; bottom: 10%; left: 0; right: 0; height: 20%; z-index: 12; pointer-events: none; }
+    .villager {
+      position: absolute; bottom: 0; width: 18px; height: 56px;
+      transform-origin: center bottom;
+    }
+    /* small head and body */
+    .villager .head { width: 10px; height: 10px; background:#8D6E63; border-radius:50%; position:absolute; top:0; left:4px; }
+    .villager .body { position:absolute; top:12px; left:8px; width:2px; height:18px; background:#8D6E63; }
+    .villager .arm { position:absolute; width:2px; height:12px; background:#8D6E63; top:14px; }
+    .villager .leg { position:absolute; width:2px; height:16px; background:#8D6E63; top:28px; transform-origin: top; }
+
+    /* each villager path timing */
+    .villager-1 { left: 6%; animation: walk-1 60s linear infinite; }
+    .villager-2 { left: 30%; animation: walk-2 60s linear infinite; }
+    .villager-3 { left: 80%; animation: walk-3 60s linear infinite; }
+    .villager-4 { left: 92%; animation: walk-4 60s linear infinite; transform: scaleX(-1); }
+
+    /* walking keyframes (they move and then disappear at night) */
+    @keyframes walk-1 {
+      0% { transform: translateX(-40px); opacity: 0; }
+      5% { opacity: 1; }
+      25% { transform: translateX(14vw); }
+      45% { transform: translateX(34vw); }
+      60% { transform: translateX(54vw); }
+      75% { transform: translateX(24vw); }
+      90% { opacity: 1; }
+      100% { opacity: 0; transform: translateX(24vw); }
+    }
+    @keyframes walk-2 {
+      0% { transform: translateX(10vw); opacity: 1; }
+      15% { transform: translateX(18vw); }
+      35% { transform: translateX(30vw); }
+      55% { transform: translateX(22vw); }
+      80% { transform: translateX(22vw); }
+      100% { opacity: 0; }
+    }
+    @keyframes walk-3 {
+      0% { transform: translateX(120px); opacity: 0; }
+      10% { opacity: 1; }
+      30% { transform: translateX(-10vw); }
+      55% { transform: translateX(-40vw); }
+      75% { transform: translateX(-18vw); }
+      95% { opacity: 0; }
+    }
+    @keyframes walk-4 {
+      0% { transform: translateX(120px); opacity: 0; }
+      12% { opacity: 1; }
+      28% { transform: translateX(-18vw); }
+      48% { transform: translateX(-38vw); }
+      70% { transform: translateX(-10vw); }
+      92% { opacity: 0; }
+    }
+
+    /* arm & leg movement */
+    .villager .arm.left { left: 0; transform-origin: top; animation: arm-swing 0.6s ease-in-out infinite; }
+    .villager .arm.right { right: 0; left: auto; transform-origin: top; animation: arm-swing 0.6s ease-in-out infinite alternate; }
+    .villager .leg.left { left: 2px; animation: leg-step 0.6s ease-in-out infinite; transform-origin: top; }
+    .villager .leg.right { left: 10px; animation: leg-step 0.6s ease-in-out infinite alternate; transform-origin: top; }
+
+    @keyframes arm-swing { 0% { transform: rotate(25deg); } 100% { transform: rotate(-25deg); } }
+    @keyframes leg-step  { 0% { transform: rotate(-20deg); } 100% { transform: rotate(20deg); } }
+
+    /* --- Controls --- */
+    .controls { position: fixed; right: 18px; bottom: 18px; z-index: 9999; }
+    .restart-btn {
+      background: rgba(0,0,0,0.6); color: #fff; border: none; padding: 10px 12px; border-radius: 6px;
+      cursor: pointer; font-family: inherit;
+    }
+    .restart-btn:hover { background: rgba(0,0,0,0.85); }
+
+    /* small instructions for audio */
+    .hint {
+      position: fixed; left: 18px; bottom: 18px; z-index: 9999; color: #fff;
+      background: rgba(0,0,0,0.45); padding: 8px 10px; border-radius: 6px; font-size: 13px;
+    }
+
+    /* responsive touch */
+    @media (max-width: 640px) {
+      .sun, .moon { width: 76px; height: 76px; }
+      .hut { transform: scale(0.85); }
+    }
+  </style>
+</head>
+<body>
+  <div id="animation-container">
+    <audio id="ambient-sound">
+      <source src="night-ambience-1.mp3" type="audio/mpeg">
+    </audio>
+    
+    <button id="sound-toggle" style="position: fixed; top: 20px; right: 20px; z-index: 1000; 
+            padding: 10px; border-radius: 5px; background: rgba(255,255,255,0.8); cursor: pointer;">
+      🔇 Sound Off
+    </button>
+
+    <div class="sky"></div>
+
+    <div class="stars" id="stars"></div>
+
+    <div class="sun" aria-hidden="true"></div>
+    <div class="moon" aria-hidden="true"></div>
+
+    <div class="hills-back"></div>
+    <div class="hills-middle"></div>
+    <div class="hills-front"></div>
+
+    <div class="village">
+      <!-- Hut 1 -->
+      <div class="hut hut-1">
+        <div class="hut-roof"></div>
+        <div class="hut-body">
+          <div class="hut-door"></div>
+          <div class="hut-window"></div>
+          <div class="smoke-container">
+            <div class="smoke" style="animation-delay: 0s;"></div>
+            <div class="smoke" style="animation-delay: 0.8s;"></div>
+            <div class="smoke" style="animation-delay: 1.6s;"></div>
+            <div class="smoke" style="animation-delay: 2.4s;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hut 2 -->
+      <div class="hut hut-2">
+        <div class="hut-roof"></div>
+        <div class="hut-body">
+          <div class="hut-door"></div>
+          <div class="hut-window"></div>
+          <div class="smoke-container">
+            <div class="smoke" style="animation-delay: 0.4s;"></div>
+            <div class="smoke" style="animation-delay: 1.2s;"></div>
+            <div class="smoke" style="animation-delay: 2.0s;"></div>
+            <div class="smoke" style="animation-delay: 2.8s;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hut 3 -->
+      <div class="hut hut-3">
+        <div class="hut-roof"></div>
+        <div class="hut-body">
+          <div class="hut-door"></div>
+          <div class="hut-window"></div>
+          <div class="smoke-container">
+            <div class="smoke" style="animation-delay: 0.2s;"></div>
+            <div class="smoke" style="animation-delay: 1.0s;"></div>
+            <div class="smoke" style="animation-delay: 1.8s;"></div>
+            <div class="smoke" style="animation-delay: 2.6s;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hut 4 -->
+      <div class="hut hut-4">
+        <div class="hut-roof"></div>
+        <div class="hut-body">
+          <div class="hut-door"></div>
+          <div class="hut-window"></div>
+          <div class="smoke-container">
+            <div class="smoke" style="animation-delay: 0.6s;"></div>
+            <div class="smoke" style="animation-delay: 1.4s;"></div>
+            <div class="smoke" style="animation-delay: 2.2s;"></div>
+            <div class="smoke" style="animation-delay: 3.0s;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="animals" aria-hidden="true">
+      <div class="animal cow"></div>
+      <div class="animal goat"></div>
+    </div>
+
+    <div class="birds" aria-hidden="true">
+      <div class="bird bird-1"><div class="wing left"></div><div class="wing right"></div></div>
+      <div class="bird bird-2"><div class="wing left"></div><div class="wing right"></div></div>
+      <div class="bird bird-3"><div class="wing left"></div><div class="wing right"></div></div>
+    </div>
+
+    <div class="villagers" aria-hidden="true">
+      <div class="villager villager-1">
+        <div class="head"></div>
+        <div class="body"></div>
+        <div class="arm left"></div>
+        <div class="arm right"></div>
+        <div class="leg left"></div>
+        <div class="leg right"></div>
+      </div>
+
+      <div class="villager villager-2">
+        <div class="head"></div>
+        <div class="body"></div>
+        <div class="arm left"></div>
+        <div class="arm right"></div>
+        <div class="leg left"></div>
+        <div class="leg right"></div>
+      </div>
+
+      <div class="villager villager-3">
+        <div class="head"></div>
+        <div class="body"></div>
+        <div class="arm left"></div>
+        <div class="arm right"></div>
+        <div class="leg left"></div>
+        <div class="leg right"></div>
+      </div>
+
+      <div class="villager villager-4">
+        <div class="head"></div>
+        <div class="body"></div>
+        <div class="arm left"></div>
+        <div class="arm right"></div>
+        <div class="leg left"></div>
+        <div class="leg right"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="restart-btn" class="restart-btn" aria-label="Restart animation">
+        Restart
+      </button>
+    </div>
+
+    <div class="hint">Click anywhere once to allow audio (some browsers block autoplay)</div>
+  </div>
+
+  <script>
+    // Audio control setup
+    const sound = document.getElementById('ambient-sound');
+    const soundButton = document.getElementById('sound-toggle');
+    
+    // Reduce volume
+    sound.volume = 0.3;
+    
+    soundButton.addEventListener('click', function() {
+      if (sound.paused) {
+        sound.play();
+        this.innerHTML = '🔊 Sound On';
+      } else {
+        sound.pause();
+        this.innerHTML = '🔇 Sound Off';
+      }
+    });
+
+    // Auto-loop when ended
+    sound.addEventListener('ended', function() {
+      this.currentTime = 0;
+      this.play();
+    });
+
+    // ========== Stars creation ==========
+    (function createStars() {
+      const starsContainer = document.getElementById('stars');
+      const starCount = 110;
+      for (let i = 0; i < starCount; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        const size = Math.random() * 2 + 1;
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.top = (Math.random() * 70) + '%';
+        s.style.left = (Math.random() * 100) + '%';
+        s.style.opacity = Math.random() * 0.9;
+        s.style.animationDelay = (Math.random() * 2) + 's';
+        s.style.zIndex = 6;
+        starsContainer.appendChild(s);
+      }
+    })();
+
+    // ========== Audio handling ==========
+    const ambient = document.getElementById('ambient-sound');
+    let audioInitialized = false;
+
+    document.addEventListener('click', function initAudio() {
+        if (!audioInitialized) {
+            ambient.volume = 0.3; // Set a comfortable volume
+            ambient.play()
+                .then(() => {
+                    audioInitialized = true;
+                    document.querySelector('.hint').style.display = 'none';
+                })
+                .catch(error => console.log('Audio playback failed:', error));
+        }
+    });
+
+    // ========== Restart (reset animations) ==========
+    document.getElementById('restart-btn').addEventListener('click', () => {
+      if (audioInitialized) {
+          ambient.currentTime = 0;
+          ambient.play();
+      }
+      document.querySelector('.hint').style.display = 'none';
+    });
+
+    // ========== Restart (reset animations) ==========
+    document.getElementById('restart-btn').addEventListener('click', () => {
+      const root = document.getElementById('animation-container');
+
+      // pause audio and reset
+      ambient.pause();
+      ambient.currentTime = 0;
+
+      // clone & replace container to restart CSS animations
+      const clone = root.cloneNode(true);
+      root.parentNode.replaceChild(clone, root);
+
+      // re-initialize stars and audio for new clone
+      const newAmbient = document.querySelector('#animation-container audio');
+      try { newAmbient.play(); } catch(e){}
+
+      // quick reattach restart behaviour for new button
+      const newBtn = document.querySelector('#animation-container #restart-btn');
+      newBtn.addEventListener('click', () => {
+        newAmbient.pause();
+        newAmbient.currentTime = 0;
+        const newRoot = document.getElementById('animation-container');
+        const newClone = newRoot.cloneNode(true);
+        newRoot.parentNode.replaceChild(newClone, newRoot);
+      });
+
+      // hide the hint
+      const h = document.querySelector('#animation-container .hint');
+      if (h) h.style.display = 'none';
+    });
+
+    // Small accessibility: allow keyboard to start audio with Enter
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        ambient.play().catch(()=>{});
+      }
+    });
+  </script>
+</body>
+</html>
